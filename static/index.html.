@@ -1,0 +1,61 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Command Center</title>
+<style>
+body{font-family:Arial;background:#f3f5fa;padding:20px;color:#172033}
+main{max-width:700px;margin:auto}
+textarea{width:100%;height:120px;padding:12px;box-sizing:border-box;border:1px solid #ccc;border-radius:10px;font-size:16px}
+button{background:#2459d3;color:white;border:0;padding:14px 22px;border-radius:9px;margin-top:12px;font-size:16px}
+.card{background:white;padding:15px;border-radius:10px;margin-top:15px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<main>
+<h2>🤖 AI Command Center</h2>
+<p>Satu pertanyaan untuk beberapa AI.</p>
+<textarea id="message" placeholder="Tulis pertanyaan kamu..."></textarea>
+<br>
+<button id="send" onclick="sendMessage()">Kirim ke AI</button>
+<p id="status"></p>
+<div id="answers"></div>
+</main>
+<script>
+async function sendMessage(){
+ const message=document.getElementById('message').value.trim();
+ const status=document.getElementById('status');
+ const answers=document.getElementById('answers');
+ if(!message){status.textContent='Tulis pertanyaan dulu.';return;}
+ status.textContent='Memproses...';
+ answers.innerHTML='';
+ document.getElementById('send').disabled=true;
+ try{
+  const response=await fetch('/api/chat',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({message})
+  });
+  const data=await response.json();
+  for(const [name,answer] of Object.entries(data.answers||{})){
+   const card=document.createElement('div');
+   card.className='card';
+   const heading=document.createElement('h3');
+   heading.textContent=name;
+   const paragraph=document.createElement('p');
+   paragraph.textContent=answer;
+   card.append(heading,paragraph);
+   answers.append(card);
+  }
+  status.textContent='Selesai.';
+ }catch(error){
+  status.textContent='Server belum terhubung.';
+ }finally{
+  document.getElementById('send').disabled=false;
+ }
+}
+</script>
+</body>
+</html>
