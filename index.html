@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Command Center</title><style>
+body{font-family:Arial,sans-serif;background:#f4f6fb;margin:0;padding:18px;color:#172033}
+main{max-width:760px;margin:auto}h1{font-size:25px}textarea{width:100%;box-sizing:border-box;min-height:110px;padding:12px;border:1px solid #ccd3df;border-radius:12px;font:16px Arial}
+button{margin-top:10px;padding:13px 20px;border:0;border-radius:10px;background:#2459d3;color:white;font-size:16px}
+#status{color:#526078;font-size:13px}.card{background:white;padding:16px;border-radius:12px;margin-top:14px;box-shadow:0 2px 9px #17203312;white-space:pre-wrap}
+</style></head><body><main><h1>AI Command Center</h1><p>Kirim satu pertanyaan ke layanan AI yang sudah dikonfigurasi.</p>
+<textarea id="msg" placeholder="Tulis pertanyaan di sini..."></textarea><br><button id="send">Kirim ke AI</button><p id="status"></p><section id="answers"></section></main>
+<script>
+const send=document.getElementById('send'), status=document.getElementById('status'), answers=document.getElementById('answers');
+fetch('/api/status').then(r=>r.json()).then(s=>status.textContent='Status konfigurasi — ChatGPT: '+(s.openai?'siap':'belum')+' | Gemini: '+(s.gemini?'siap':'belum')+' | Meta/Llama: '+(s.meta?'siap':'belum')).catch(()=>status.textContent='Server belum siap.');
+send.onclick=async()=>{const message=document.getElementById('msg').value.trim();if(!message){status.textContent='Tulis pertanyaan dulu.';return;}send.disabled=true;status.textContent='Sedang meminta jawaban…';answers.innerHTML='';
+try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});const data=await r.json();for(const [name,answer] of Object.entries(data.answers||{})){const card=document.createElement('div');card.className='card';const h=document.createElement('b');h.textContent=name;const p=document.createElement('p');p.textContent=answer;card.append(h,p);answers.append(card);}status.textContent='Selesai.';}catch(e){status.textContent='Gagal terhubung ke server.';}finally{send.disabled=false;}};
+</script></body></html>
